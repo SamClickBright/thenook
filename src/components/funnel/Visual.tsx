@@ -240,12 +240,31 @@ export function DesktopVisual({
   );
 }
 
-/** Mobile: the headline (and any highlighted fact) above the first question. */
+/**
+ * Mobile: the headline (and any highlighted fact) above the first question.
+ * With `mobileHeroImage`, a wide photo strip sits above it, so someone arriving
+ * from an ad sees the place before the first question.
+ */
 export function MobileHero({ config }: { config: ClientConfig }) {
   const b = config.branding;
   const highlights = b.keyFacts?.filter((f) => f.highlight) ?? [];
+  const photo = b.mobileHeroImage;
   return (
-    <section className="px-5 pt-5 sm:px-8 sm:pt-10 lg:hidden">
+    <section className={cn("px-5 sm:px-8 lg:hidden", photo ? "pt-0" : "pt-5 sm:pt-10")}>
+      {photo ? (
+        // Full bleed: undo the section's side padding. 1px on desktop, where this is hidden.
+        <div className="relative -mx-5 mb-5 aspect-[2/1] overflow-hidden bg-surface sm:-mx-8 sm:mb-8 sm:aspect-[5/2]">
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            fill
+            preload
+            sizes="(min-width: 1024px) 1px, 100vw"
+            style={photo.position ? { objectPosition: photo.position } : undefined}
+            className="object-cover"
+          />
+        </div>
+      ) : null}
       {b.eyebrow ? (
         <p className="flex items-center gap-2 text-[15.5px] font-bold text-ink">
           <Mark config={config} width={16} height={16} className="text-accent" />

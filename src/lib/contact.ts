@@ -56,11 +56,11 @@ export function validateContact(input: ContactInput, countryCode: string): Conta
 
   if (!email) errors.email = "Please enter your email address.";
   else if (email.length > 254 || !EMAIL.test(email))
-    errors.email = "That email doesn't look right. Please check it.";
+    errors.email = "That email doesn’t look right. Please check it.";
 
   if (!input.phone.trim()) errors.phone = "Please enter your phone number.";
   else if (!normalisePhone(input.phone, countryCode))
-    errors.phone = "That number doesn't look right. Please check it.";
+    errors.phone = "That number doesn’t look right. Please check it.";
 
   return errors;
 }

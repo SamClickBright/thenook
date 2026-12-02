@@ -1,4 +1,4 @@
-# Private-hire lead funnel: Rhum Tavern, Oxford Circus
+# Private-hire lead funnel: The Nook On Five, Cheltenham
 
 A reusable, multi-step enquiry funnel for venues. One question per screen, photo cards, auto-advance on tap, a qualification score, and delivery straight into a GoHighLevel workflow. One codebase serves many venues: each Vercel project picks a client config with `CLIENT_ID`.
 
@@ -36,7 +36,7 @@ bash scripts/api-test.sh http://localhost:3000
 
 ## Adding a new venue
 
-1. Copy `src/clients/rhum-tavern/` to `src/clients/<new-id>/` and edit `config.ts`.
+1. Copy `src/clients/the-nook/` to `src/clients/<new-id>/` and edit `config.ts`.
 2. Put logos/photos in `public/clients/<new-id>/` (or use URLs from the GHL media library).
 3. Register it in `src/clients/index.ts`.
 4. New Vercel project from the same repo, with `CLIENT_ID=<new-id>` and that venue's `GHL_WEBHOOK_URL`.
@@ -71,7 +71,7 @@ Every range the guest picks has a `min` and `max`. Against each threshold the ra
 
 Exact dates sooner than `minLeadDays` use `shortNotice`, and any timeframe can force an outcome (e.g. "just browsing" → `needs_review`). The worst result wins: `not_suitable` > `needs_review` > `qualified`.
 
-With `funnel.exit` set, the browser scores the answers after every step and stops at the first `not_suitable` (for Rhum Tavern: a budget under £1,500), firing a `funnel_exit` dataLayer event with the step and reason.
+With `funnel.exit` set, the browser scores the answers after every step and stops at the first `not_suitable` (for The Nook: a budget under £1,000, the Chef’s Table minimum spend), firing a `funnel_exit` dataLayer event with the step and reason.
 
 The browser never decides: the API re-scores every submission with the server's copy of the config. Every lead goes to GHL whatever the outcome, so the venue still sees low-budget enquiries and can choose what to do with them. The visitor never sees an internal label, only the outcome copy.
 
@@ -86,28 +86,29 @@ The browser never decides: the API re-scores every submission with the server's 
 5. Add **Create/Update Contact**: map `first_name`, `last_name`, `email`, `phone`, then each custom field to its key from the table.
 6. Branch on `lead_outcome` (If/Else) to tag, assign, notify or start nurture per outcome.
 
-### Custom fields (Rhum Tavern)
+### Custom fields (The Nook)
 
-Dropdown values must match exactly, including spaces and the plain hyphen. Copy them from here. The funnel sends these exact strings, built from `src/clients/rhum-tavern/config.ts`; if an answer's wording changes there, add the new option in GHL too.
+Dropdown values must match exactly, including spaces and the plain hyphen. Copy them from here. The funnel sends these exact strings, built from `src/clients/the-nook/config.ts`; if an answer's wording changes there, add the new option in GHL too.
 
 | GHL field | Type | Webhook key | Values the funnel sends |
 | --- | --- | --- | --- |
-| Event Type | Dropdown (single) | `event_type` | `Work party or corporate event`<br>`Wedding reception`<br>`Birthday or celebration`<br>`Launch or brand event`<br>`Something else` |
-| Guest Count | Dropdown (single) | `guest_count` | `Under 20 guests`<br>`20 - 50 guests`<br>`51 - 80 guests`<br>`81 - 150 guests`<br>`More than 150 guests` |
-| Event Timeframe | Single line | `event_timeframe` | December 2026, January 2027, February - March 2027, April - June 2027, July - December 2027, Not sure yet, or the month of their date (e.g. June 2027). Text, not a dropdown: the options move forward every month |
-| Event Date | Date picker | `event_date` | `2027-06-12`, or blank when they chose a month |
-| Budget | Dropdown (single) | `budget` | `Under £1,500`<br>`£1,500 - £3,000`<br>`£3,000 - £6,000`<br>`£6,000 - £10,000`<br>`£10,000+` |
-| Callback Date | Date picker | `callback_date` | `2026-12-08`, or blank for "any day" |
-| Callback Time | Dropdown (single) | `callback_time` | `Morning (10am - 12pm)`<br>`Afternoon (12pm - 5pm)`<br>`Evening (5pm - 8pm)`<br>`Any time` |
+| Event Type | Dropdown (single) | `event_type` | `Wedding`<br>`Corporate event`<br>`Birthday or celebration`<br>`Private dining`<br>`Christmas party`<br>`Something else` |
+| Guest Count | Dropdown (single) | `guest_count` | `Up to 10 guests`<br>`11 - 40 guests`<br>`41 - 80 guests`<br>`81 - 116 guests`<br>`117 - 150 guests`<br>`More than 150 guests` |
+| Event Timeframe | Single line | `event_timeframe` | December 2026, January 2027, February - March 2027, April - June 2027, July - September 2027, October 2027 onwards, Not sure yet, or the month of their date (e.g. March 2027). Text, not a dropdown: the options move forward every month |
+| Event Date | Date picker | `event_date` | `2027-03-17`, or blank when they chose a month |
+| Budget | Dropdown (single) | `budget` | `Under £1,000`<br>`£1,000 - £3,000`<br>`£3,000 - £6,000`<br>`£6,000 - £12,000`<br>`£12,000+` |
+| Callback Date | Date picker | `callback_date` | `2026-12-04`, or blank for "any day" (Monday to Friday only) |
+| Callback Time | Dropdown (single) | `callback_time` | `Morning (9am - 12pm)`<br>`Lunchtime (12pm - 2pm)`<br>`Afternoon (2pm - 5pm)`<br>`Any time` |
 | Lead Outcome | Dropdown (single) | `lead_outcome_label` | `Qualified`<br>`Needs review`<br>`Not suitable` |
-| Lead Outcome Reasons | Single line | `lead_outcome_reasons` | why it isn't a clean qualified lead, e.g. `guests_below_minimum, short_notice` |
+| Lead Outcome Reasons | Single line | `lead_outcome_reasons` | why it isn't a clean qualified lead, e.g. `guests_above_capacity, short_notice` |
 | Enquiry Summary | Multi line | `summary` | one line with every answer, for notes and notifications |
 | UTM Source, UTM Medium, UTM Campaign, UTM Content, UTM Term | Single line | `utm_source` … `utm_term` | from the ad link |
 | Facebook Click ID | Single line | `fbclid` | needed later for offline conversions to Meta |
+| Google Click ID | Single line | `gclid` | for Google Ads offline conversions |
 | Landing Page | Single line | `page_url` | |
 | Enquiry ID | Single line | `submission_id` | UUID, to find a submission in the logs |
 
-"Under £1,500" and "Not suitable" rarely arrive: the funnel's hard stop ends those enquiries before anything is sent. Keep the options so a value always matches. For the pipeline, map `budget_min` to the opportunity's value rather than a contact field.
+"Under £1,000" and "Not suitable" rarely arrive: the funnel's hard stop ends those enquiries before anything is sent. Keep the options so a value always matches. For the pipeline, map `budget_min` to the opportunity's value rather than a contact field.
 
 ### Payload (flat JSON)
 
@@ -162,7 +163,7 @@ Conversion events fire once per enquiry: refreshing or revisiting `/thank-you` d
 
 ### GTM / server-side GTM
 
-**Rhum Tavern:** GTM (GTM-PQFQ74JG, through Stape) is pasted straight into `src/app/layout.tsx`: the head code at the top of `<head>`, the noscript after `<body>`. Leave `tracking.gtmId` empty, or the container loads twice. To change containers, replace both snippets there.
+**The Nook:** no container yet. When there is one, paste its head code into `<head>` and its noscript code after `<body>` in `src/app/layout.tsx` (both spots are marked), and leave `tracking.gtmId` empty, or the container loads twice.
 
 Set `tracking.gtmId`. For a first-party or server-side container that serves `gtm.js`, set `tracking.gtmOrigin` (e.g. `https://sst.example.co.uk`). `tracking.consentDefault` sends a Consent Mode v2 default before GTM loads; leave it out if a CMP inside GTM handles consent.
 
@@ -195,13 +196,13 @@ If a venue has no privacy policy, leave `venue.privacyPolicyUrl` out and the fun
 
 | Variable | Production | Preview |
 | --- | --- | --- |
-| `CLIENT_ID` | `rhum-tavern` | `rhum-tavern` |
+| `CLIENT_ID` | `the-nook` | `the-nook` |
 | `GHL_WEBHOOK_URL` | client's live webhook | a test workflow's webhook, or leave unset |
 | `DISABLE_TRACKING` | (unset) | `1` |
 | `META_CAPI_ACCESS_TOKEN` | token | (unset) |
 | `SITE_URL` | the funnel's domain | (unset) |
 
-3. Add a custom domain (e.g. a `hire.` subdomain of rhumtavern.com) and point the ad campaigns at it.
+3. Add a custom domain (e.g. a `hire.` subdomain of thenookcheltenham.co.uk) and point the ad campaigns at it.
 4. Submit one real test enquiry and check it arrives in the GHL workflow's execution log.
 
 ---

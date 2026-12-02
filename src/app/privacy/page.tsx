@@ -18,7 +18,7 @@ export function generateMetadata(): Metadata {
 export default function PrivacyPage() {
   const c = getClientConfig();
   const owner = c.venue.legalName ?? c.venue.name;
-  // GTM is pasted straight into app/layout.tsx, so this site always tracks.
+  // GTM is pasted straight into app/layout.tsx (once The Nook's container exists), so say it tracks.
   const tracking = true;
   // The pixel can live in GTM with its id only in META_PIXEL_ID, so check both.
   const capi = Boolean(
@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
         <Section title="What we collect">
           Your name, email address and phone number, and the details of your event: the type of event, guest
-          numbers, date or timeframe, approximate budget and when you&apos;d like us to call.
+          numbers, date or timeframe, approximate budget and when you&rsquo;d like us to call.
         </Section>
 
         <Section title="Why we use it">
@@ -98,8 +98,8 @@ export default function PrivacyPage() {
           {c.venue.countryCode === "GB" ? (
             <>
               {" "}
-              If you&apos;re unhappy with how we&apos;ve handled your data, you can complain to the Information
-              Commissioner&apos;s Office at{" "}
+              If you&rsquo;re unhappy with how we&rsquo;ve handled your data, you can complain to the Information
+              Commissioner&rsquo;s Office at{" "}
               <a href="https://ico.org.uk" className="font-semibold text-brand underline" rel="noopener noreferrer">
                 ico.org.uk
               </a>

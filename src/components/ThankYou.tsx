@@ -73,7 +73,7 @@ export function ThankYou({ config }: { config: ClientConfig }) {
   const headline = copy ? fill(copy.headline) : "Thank you for your enquiry.";
   const body = copy
     ? fill(copy.body)
-    : "Our events team will be in touch within one working day. If you'd like to talk sooner, give us a call.";
+    : "Our events team will be in touch within one working day. If you’d like to talk sooner, give us a call.";
   const showCallback = outcome === "qualified" || outcome === "needs_review";
 
   const callDate = result?.callbackDay && isIsoDate(result.callbackDay) ? formatParts(result.callbackDay) : null;
@@ -135,13 +135,13 @@ export function ThankYou({ config }: { config: ClientConfig }) {
                 <div className="flex min-w-0 flex-col justify-center">
                   <p className="text-[20px] leading-snug font-bold text-brand">
                     {callDate
-                      ? `We'll call you on ${callDate.weekdayLong} ${callDate.day} ${callDate.monthLong}`
-                      : "We'll call you on the next free day"}
+                      ? `We’ll call you on ${callDate.weekdayLong} ${callDate.day} ${callDate.monthLong}`
+                      : "We’ll call you on the next free day"}
                   </p>
                   <p className="mt-1 text-[17px] text-ink">{timeLabel}</p>
                   <p className="mt-3 text-[15px] text-muted">
                     The call comes from <span className="tabular font-semibold whitespace-nowrap text-ink">{config.contact.phone}</span>.
-                    Save it so you know it&apos;s us.
+                    Save it so you know it&rsquo;s us.
                   </p>
                 </div>
               </div>

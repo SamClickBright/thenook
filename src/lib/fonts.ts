@@ -4,8 +4,10 @@ import {
   Bricolage_Grotesque,
   Cormorant_Garamond,
   DM_Sans,
+  EB_Garamond,
   Fraunces,
   Hanken_Grotesk,
+  Instrument_Sans,
   Inter,
   Manrope,
   Newsreader,
@@ -17,9 +19,24 @@ import type { BodyFont, DisplayFont } from "@/config/types";
  * Font options a client config can pick from. Every option writes the same CSS
  * variable, and only the chosen pair's class is applied to <html>, so only the
  * chosen files are downloaded. Only the pair in use should have preload on
- * (currently Alegreya + Alegreya Sans); flip the flags if a client picks
+ * (currently EB Garamond + Instrument Sans); flip the flags if a client picks
  * another pair.
  */
+
+/* EB Garamond: a book Garamond, sturdier than Cormorant at heading sizes. */
+const ebGaramond = EB_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--ff-display",
+  display: "swap",
+});
+/* Instrument Sans: a clear, slightly narrow grotesque that sits well beside Garamond. */
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--ff-body",
+  display: "swap",
+});
 
 /* Alegreya: an old-style serif with a calligraphic hand; Alegreya Sans is its companion. */
 const alegreya = Alegreya({
@@ -27,12 +44,14 @@ const alegreya = Alegreya({
   style: ["normal", "italic"],
   variable: "--ff-display",
   display: "swap",
+  preload: false,
 });
 const alegreyaSans = Alegreya_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "700", "800"],
   variable: "--ff-body",
   display: "swap",
+  preload: false,
 });
 
 const newsreader = Newsreader({
@@ -98,6 +117,7 @@ const display: Record<DisplayFont, { variable: string }> = {
   fraunces,
   bricolage: bricolageDisplay,
   alegreya,
+  "eb-garamond": ebGaramond,
 };
 const body: Record<BodyFont, { variable: string }> = {
   hanken,
@@ -106,6 +126,7 @@ const body: Record<BodyFont, { variable: string }> = {
   "dm-sans": dmSans,
   bricolage: bricolageBody,
   "alegreya-sans": alegreyaSans,
+  "instrument-sans": instrumentSans,
 };
 
 export function fontClasses(fonts: { display: DisplayFont; body: BodyFont }) {

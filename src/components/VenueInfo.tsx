@@ -27,7 +27,7 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
   return (
     <>
       {l.stats?.length ? (
-        <section aria-label="Rhum Tavern in numbers" className="border-t border-line bg-surface">
+        <section aria-label={`${config.venue.name} in numbers`} className="border-t border-line bg-surface">
           <dl className={`${wrap} grid grid-cols-2 lg:grid-cols-4`}>
             {l.stats.map((st, i) => (
               <div
@@ -76,7 +76,9 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
                 <p className="mt-4 text-[18.5px] leading-relaxed text-ink text-pretty">{l.spaces.intro}</p>
               ) : null}
             </div>
-            <ul className="mt-12 grid gap-5 md:grid-cols-2 xl:gap-6">
+            <ul
+              className={`mt-12 grid gap-5 md:grid-cols-2 xl:gap-6 ${l.spaces.items.length === 3 ? "lg:grid-cols-3" : ""}`}
+            >
               {l.spaces.items.map((sp, i) => (
                 <li key={sp.name} className="flex flex-col overflow-hidden rounded-[18px] border border-line bg-canvas">
                   <div className="relative aspect-[16/9] w-full">
@@ -87,7 +89,7 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
                       sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw"
                       loading={i < 2 ? "eager" : "lazy"}
                       style={sp.image.position ? { objectPosition: sp.image.position } : undefined}
-                      className="object-cover brightness-[1.1]"
+                      className="object-cover"
                     />
                     <p className="absolute top-4 left-4 inline-flex items-center gap-2 rounded-full bg-canvas/88 px-3.5 py-2 text-[15.5px] font-bold text-brand backdrop-blur-md">
                       <Users width={17} height={17} />
@@ -100,21 +102,32 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
                     {sp.features?.length ? (
                       <p className="mt-3 text-[16px] leading-relaxed text-muted">{sp.features.join(", ")}</p>
                     ) : null}
-                    <div className="mt-auto pt-7">
-                      <p className="text-[15.5px] font-bold text-muted">{sp.pricesLabel ?? "Minimum spend"}</p>
-                      <dl className="mt-2 border-t border-line">
-                        {sp.prices.map((pr) => (
-                          <div key={pr.when} className="flex items-baseline gap-3 border-b border-line py-3">
-                            <dt className="shrink-0 text-[17.5px] font-bold text-brand">{pr.when}</dt>
-                            <span aria-hidden className="leader text-muted" />
-                            <dd className="shrink-0 text-right">
-                              <span className="tabular font-display text-[1.65rem] leading-none text-brand">{pr.price}</span>
-                              {pr.per ? <span className="mt-1 block text-[15px] text-muted sm:mt-0 sm:ml-2 sm:inline">{pr.per}</span> : null}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    </div>
+                    {sp.prices?.length || sp.priceNote ? (
+                      <div className="mt-auto pt-7">
+                        {sp.prices?.length ? (
+                          <>
+                            <p className="text-[15.5px] font-bold text-muted">{sp.pricesLabel ?? "Minimum spend"}</p>
+                            <dl className="mt-2 border-t border-line">
+                              {sp.prices.map((pr) => (
+                                <div key={pr.when} className="flex items-baseline gap-3 border-b border-line py-3">
+                                  <dt className="shrink-0 text-[17.5px] font-bold text-brand">{pr.when}</dt>
+                                  <span aria-hidden className="leader text-muted" />
+                                  <dd className="shrink-0 text-right">
+                                    <span className="tabular font-display text-[1.65rem] leading-none text-brand">{pr.price}</span>
+                                    {pr.per ? <span className="mt-1 block text-[15px] text-muted sm:mt-0 sm:ml-2 sm:inline">{pr.per}</span> : null}
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </>
+                        ) : null}
+                        {sp.priceNote ? (
+                          <p className={`border-line text-[16.5px] leading-relaxed text-ink ${sp.prices?.length ? "pt-3" : "border-t pt-4"}`}>
+                            {sp.priceNote}
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
                 </li>
               ))}
@@ -144,12 +157,12 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
                 />
               </Arch>
             ) : (
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-surface">
+              <div className="relative mx-auto aspect-[4/5] w-full max-w-[460px] overflow-hidden rounded-[20px] bg-surface lg:mx-0 lg:max-w-none">
                 <Image
                   src={l.about.image.src}
                   alt={l.about.image.alt}
                   fill
-                  sizes="(min-width: 1024px) 460px, 100vw"
+                  sizes="(min-width: 1024px) 460px, (min-width: 500px) 460px, 100vw"
                   style={l.about.image.position ? { objectPosition: l.about.image.position } : undefined}
                   className="object-cover"
                 />
@@ -167,6 +180,38 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
                 ))}
               </dl>
             </div>
+          </div>
+        </section>
+      ) : null}
+
+      {l.reviews?.items.length ? (
+        <section aria-labelledby="reviews-title" className="border-t border-line bg-surface py-16 sm:py-24">
+          <div className={wrap}>
+            <h2 id="reviews-title" className={`${h2} text-brand`}>
+              {l.reviews.title}
+            </h2>
+            {/* The first quote leads; the rest sit beside it, smaller, so it reads as one voice then a chorus. */}
+            <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+              {l.reviews.items.slice(0, 1).map((r) => (
+                <figure key={r.source} className="border-l-[3px] border-accent pl-6 sm:pl-8">
+                  <blockquote className="font-display text-[1.55rem] leading-[1.28] text-brand text-pretty sm:text-[2.1rem]">
+                    &ldquo;{r.quote}&rdquo;
+                  </blockquote>
+                  <figcaption className="mt-5 text-[17px] font-bold text-ink">{r.source}</figcaption>
+                </figure>
+              ))}
+              <div className="grid content-start gap-8">
+                {l.reviews.items.slice(1).map((r) => (
+                  <figure key={r.source} className="border-t border-line pt-6">
+                    <blockquote className="text-[18.5px] leading-relaxed text-ink text-pretty">&ldquo;{r.quote}&rdquo;</blockquote>
+                    <figcaption className="mt-3 text-[16px] font-bold text-brand">{r.source}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+            {l.reviews.note ? (
+              <p className="mt-12 max-w-[68ch] border-t border-line pt-6 text-[17px] leading-relaxed text-ink">{l.reviews.note}</p>
+            ) : null}
           </div>
         </section>
       ) : null}
@@ -297,7 +342,7 @@ export function VenueInfo({ config }: { config: ClientConfig }) {
               </ol>
             ) : (
               <p className="mt-4 max-w-[52ch] text-[18.5px] leading-relaxed text-panel-contrast/90">
-                Answer six quick questions and we&apos;ll call you at a time that suits you.
+                Answer six quick questions and we&rsquo;ll call you at a time that suits you.
               </p>
             )}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">

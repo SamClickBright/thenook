@@ -13,10 +13,25 @@ export type FunnelStepId = "event" | "guests" | "date" | "budget" | "callback" |
 /**
  * Serif display faces, plus Bricolage (a heavy, slightly condensed grotesque for
  * nightlife venues) and Alegreya (a sturdy old-style serif with a calligraphic
- * hand, for old-world venues).
+ * hand, for old-world venues). EB Garamond is a book Garamond with sturdier
+ * strokes than Cormorant, for venues whose print uses Garamond.
  */
-export type DisplayFont = "newsreader" | "cormorant" | "playfair" | "fraunces" | "bricolage" | "alegreya";
-export type BodyFont = "hanken" | "manrope" | "inter" | "dm-sans" | "bricolage" | "alegreya-sans";
+export type DisplayFont =
+  | "newsreader"
+  | "cormorant"
+  | "playfair"
+  | "fraunces"
+  | "bricolage"
+  | "alegreya"
+  | "eb-garamond";
+export type BodyFont =
+  | "hanken"
+  | "manrope"
+  | "inter"
+  | "dm-sans"
+  | "bricolage"
+  | "alegreya-sans"
+  | "instrument-sans";
 
 export interface ImageAsset {
   /** Absolute URL, or a path under /public (e.g. "/clients/acme/hero.jpg"). */
@@ -151,8 +166,10 @@ export interface SpaceOption {
   features?: string[];
   /** Heading over the prices. Defaults to "Minimum spend". */
   pricesLabel?: string;
-  /** e.g. { when: "Thu – Sat", price: "£2,000", per: "or £40 a head" } */
-  prices: { when: string; price: string; per?: string }[];
+  /** e.g. { when: "Thu – Sat", price: "£2,000", per: "or £40 a head" }. Leave out when prices aren't public. */
+  prices?: { when: string; price: string; per?: string }[];
+  /** One line shown instead of (or under) the prices, e.g. "Lowest Monday to Wednesday". */
+  priceNote?: string;
 }
 
 /** One package card, e.g. "Premium, £60 a head" with what's in it. */
@@ -202,6 +219,8 @@ export interface LandingContent {
   /** Big numbers that prove popularity, e.g. { value: "4.8", label: "Google rating" }. */
   stats?: { value: string; label: string }[];
   howItWorks?: { title: string; steps: { title: string; text: string }[] };
+  /** Short quotes from past hosts. `note` is one line of wider proof, e.g. brands that have hosted. */
+  reviews?: { title: string; items: { quote: string; source: string }[]; note?: string };
   gallery?: { title: string; images: ImageAsset[] };
   faqs?: { title: string; items: { question: string; answer: string }[] };
   visit?: { title: string; text: string; mapUrl?: string };
@@ -249,6 +268,11 @@ export interface ClientConfig {
     logoDark: ImageAsset & { width: number; height: number };
     favicon?: string;
     heroImage: ImageAsset;
+    /**
+     * Wide photo shown above the headline on phones, cropped to a 2:1 strip
+     * (use `position` to choose the band). Leave out for a text-only hero.
+     */
+    mobileHeroImage?: ImageAsset;
     /** Small pill above the headline, e.g. "Now taking 2026 & 2027 enquiries". */
     eyebrow?: string;
     /** Headline. Wrap words in *asterisks* to render them in the accent italic. */

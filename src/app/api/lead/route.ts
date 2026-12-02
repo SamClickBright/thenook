@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
   if (existing?.state === "done") return reply(existing.response);
   if (existing?.state === "pending") {
     return reply(
-      { ok: false, error: "in_progress", message: "We're still sending your enquiry. One moment…" },
+      { ok: false, error: "in_progress", message: "We’re still sending your enquiry. One moment…" },
       409,
     );
   }
@@ -154,7 +154,7 @@ export async function POST(req: NextRequest) {
       {
         ok: false,
         error: "upstream",
-        message: `Sorry, we couldn't send your enquiry just now. Please call us on ${config.contact.phone}.`,
+        message: `Sorry, we couldn’t send your enquiry just now. Please call us on ${config.contact.phone}.`,
       },
       503,
     );
@@ -185,7 +185,7 @@ export async function POST(req: NextRequest) {
       {
         ok: false,
         error: "upstream",
-        message: `Sorry, we couldn't send your enquiry just now. Please try again, or call us on ${config.contact.phone}.`,
+        message: `Sorry, we couldn’t send your enquiry just now. Please try again, or call us on ${config.contact.phone}.`,
       },
       502,
     );

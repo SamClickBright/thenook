@@ -63,7 +63,7 @@ function defaultCopy(config: ClientConfig): Record<StepId, { title: string; subt
   return {
     event: {
       title: "What are you celebrating?",
-      subtitle: "Pick your occasion and we'll tailor everything around it.",
+      subtitle: "Pick your occasion and we’ll tailor everything around it.",
     },
     guests: {
       title: "How many guests are you expecting?",
@@ -74,16 +74,16 @@ function defaultCopy(config: ClientConfig): Record<StepId, { title: string; subt
       subtitle: "Choose a rough timeframe, or pick your date if you already have one.",
     },
     budget: {
-      title: "What's your approximate total budget?",
+      title: "What’s your approximate total budget?",
       subtitle: "Food, drink and venue hire together. It helps us shape the right package.",
     },
     callback: {
-      title: "When's best for a quick call?",
+      title: "When’s best for a quick call?",
       subtitle: "A member of our events team will call to check your date and talk through your plans.",
     },
     contact: {
       title: "Where should we reach you?",
-      subtitle: "Last step. We'll check availability and call you at the time you picked.",
+      subtitle: "Last step. We’ll check availability and call you at the time you picked.",
     },
   };
 }
@@ -444,7 +444,7 @@ export function Funnel({ config }: { config: ClientConfig }) {
     } catch {
       pushEvent("funnel_submit_error", { venue: config.id, error_type: "network" });
       setSubmitError(
-        `We couldn't connect. Please check your signal and try again, or call us on ${config.contact.phone}.`,
+        `We couldn’t connect. Please check your signal and try again, or call us on ${config.contact.phone}.`,
       );
     } finally {
       if (!leaving) setSubmitting(false);
@@ -602,7 +602,7 @@ export function Funnel({ config }: { config: ClientConfig }) {
                     onChange={(e) => pick("eventDate", e.target.value || undefined, false)}
                     aria-invalid={Boolean(dateError)}
                     aria-describedby={dateError ? "event-date-error" : undefined}
-                    className="mt-2 block h-14 w-full appearance-none rounded-xl border border-ink/40 bg-canvas px-4 text-[16px] text-ink outline-none focus:border-action focus:ring-4 focus:ring-action/20"
+                    className="mt-2 block h-14 w-full appearance-none rounded-xl border border-ink/50 bg-canvas px-4 text-[16px] text-ink outline-none focus:border-action focus:ring-4 focus:ring-action/20"
                   />
                   {dateError ? <FieldError id="event-date-error">{dateError}</FieldError> : null}
                 </div>
@@ -662,7 +662,7 @@ export function Funnel({ config }: { config: ClientConfig }) {
             checked={answers.callbackDay === "any"}
             top=""
             main="Any day"
-            bottom="We'll call on the next free day"
+            bottom="We’ll call on the next free day"
             className="mt-2.5 w-full"
             onPick={pickCallbackDay}
           />
@@ -692,7 +692,7 @@ export function Funnel({ config }: { config: ClientConfig }) {
                 value="any"
                 checked={answers.callbackTime === "any"}
                 label="Any time"
-                description="We'll call when we can"
+                description="We’ll call when we can"
                 onPick={(v) => pick("callbackTime", v, false)}
               />
             </div>
@@ -1115,7 +1115,7 @@ function Field({
         aria-describedby={describedBy}
         className={cn(
           "mt-2 block h-14 w-full rounded-xl border bg-surface px-4 text-[17px] text-brand transition-[border-color,box-shadow] outline-none focus:border-action focus:ring-4 focus:ring-action/20",
-          error ? "border-danger/60" : "border-ink/40",
+          error ? "border-danger/60" : "border-ink/50",
         )}
       />
       {error ? (
@@ -1172,7 +1172,7 @@ function Summary({ config, answers }: { config: ClientConfig; answers: Answers }
         <span className="sr-only">Your answers: </span>
         {items.map((item, i) => (
           <span key={item}>
-            {i > 0 ? " · " : null}
+            {i > 0 ? ", " : null}
             <span className="inline-block">{item}</span>
           </span>
         ))}
@@ -1181,7 +1181,7 @@ function Summary({ config, answers }: { config: ClientConfig; answers: Answers }
         <p className="flex items-start gap-2 font-bold text-brand">
           <Phone width={16} height={16} className="mt-[0.3em] shrink-0" />
           <span>
-            We&apos;ll call you <span className="whitespace-nowrap">{day}</span>, {time}
+            We&rsquo;ll call you <span className="whitespace-nowrap">{day}</span>, {time}
           </span>
         </p>
       ) : null}

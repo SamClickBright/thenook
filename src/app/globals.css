@@ -219,6 +219,21 @@ html[data-display="bricolage"] .font-display {
   letter-spacing: -0.012em;
 }
 
+/*
+ * EB Garamond headings: the medium cut with a touch of negative tracking, so
+ * large sizes stay firm on a light page. Figures are lining throughout: the
+ * face defaults to old-style, which dip below the line in prices and dates.
+ */
+html[data-display="eb-garamond"] .font-display {
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  font-variant-numeric: lining-nums;
+}
+html[data-display="eb-garamond"] .font-display.tabular {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

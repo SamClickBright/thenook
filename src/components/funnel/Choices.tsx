@@ -51,7 +51,7 @@ function Marker({ checked, onPhoto }: { checked: boolean; onPhoto?: boolean }) {
           ? "border-action bg-action text-action-contrast"
           : onPhoto
             ? "border-white/85 bg-black/35 group-hover:border-white group-hover:bg-black/55"
-            : "border-ink/45 bg-canvas group-hover:border-ink/85",
+            : "border-ink/60 bg-canvas group-hover:border-ink/85",
       )}
     >
       {checked ? <Check width={14} height={14} className="animate-pop" /> : null}
@@ -67,7 +67,7 @@ function Marker({ checked, onPhoto }: { checked: boolean; onPhoto?: boolean }) {
 const frame = (checked: boolean) =>
   checked
     ? "border-action bg-[color-mix(in_srgb,var(--c-action)_9%,var(--c-surface))] shadow-[0_0_0_1px_var(--c-action)]"
-    : "border-ink/40 bg-surface hover:border-ink/75";
+    : "border-ink/50 bg-surface hover:border-ink/75";
 
 /* --------------------------------- photo card -------------------------------- */
 
@@ -104,7 +104,7 @@ export function ImageChoice({
           sizes={sizes}
           loading={eager ? "eager" : "lazy"}
           style={image.position ? { objectPosition: image.position } : undefined}
-          className="object-cover brightness-[1.12] saturate-[1.05] transition-[filter] duration-200 group-hover:brightness-[1.22]"
+          className="object-cover transition-[filter] duration-200 group-hover:brightness-[1.06]"
         />
         <span className="absolute top-2 right-2">
           <Marker checked={checked} onPhoto />
@@ -186,7 +186,7 @@ export function DateChoice({
         wide ? "min-h-[64px] py-3" : "min-h-[96px] py-3",
         checked
           ? "border-action bg-action text-action-contrast"
-          : "border-ink/40 bg-surface text-brand hover:border-ink/75",
+          : "border-ink/50 bg-surface text-brand hover:border-ink/75",
         focusRing,
         className,
       )}
