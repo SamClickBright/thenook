@@ -5,6 +5,7 @@ import { getClientConfig } from "@/clients";
 import { fontClasses } from "@/lib/fonts";
 import { keys, PROGRESS_TTL_MS } from "@/lib/storage";
 import { GtmNoScript, TrackingScripts } from "@/components/TrackingScripts";
+import { TRACKING_BODY_NOSCRIPT, TRACKING_HEAD } from "./tracking-code";
 import "./globals.css";
 
 /**
@@ -59,12 +60,14 @@ export function generateViewport(): Viewport {
 /** Tracking only runs on production builds, and can be switched off per environment. */
 const trackingEnabled = process.env.NODE_ENV === "production" && process.env.DISABLE_TRACKING !== "1";
 
-/*
- * The Nook's GTM / Stape snippet goes here once the container is set up:
- * paste the head code into <head> and the noscript iframe straight after
- * <body>, exactly as issued, and leave `tracking.gtmId` empty in the config
- * so GTM doesn't load twice.
+/**
+ * Sends GA4 through the Stape server even if the GA4 property's Google tag is
+ * linked to a GTM-… ID: that kind of tag ignores the server_container_url set
+ * in GTM's Google tag and sends hits straight to Google (it happened on Rhum
+ * Tavern). Harmless when the tag is linked to a GT-… ID, so it stays. Kept in
+ * its own script, never inside ClickBright's pasted code.
  */
+const SST_SERVER_URL = `(function(){window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('set',{server_container_url:'https://sst.hirethenookcheltenham.co.uk'})})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const c = getClientConfig();
@@ -110,9 +113,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${fontClasses(c.theme.fonts)} antialiased`}
       style={vars}
     >
-      <head>{/* Paste The Nook's GTM head code here (see the note above RootLayout). */}</head>
+      <head>
+        {trackingEnabled ? <script dangerouslySetInnerHTML={{ __html: SST_SERVER_URL }} /> : null}
+        {/* Google Tag Manager */}
+        {trackingEnabled ? <script dangerouslySetInnerHTML={{ __html: TRACKING_HEAD }} /> : null}
+        {/* End Google Tag Manager */}
+      </head>
       <body className="min-h-dvh bg-canvas font-sans text-ink">
-        {/* Paste The Nook's GTM noscript code here. */}
+        {/* Google Tag Manager (noscript) */}
+        {trackingEnabled ? <noscript dangerouslySetInnerHTML={{ __html: TRACKING_BODY_NOSCRIPT }} /> : null}
+        {/* End Google Tag Manager (noscript) */}
         <Script id="resume-funnel" strategy="beforeInteractive">
           {resumeScript(c.id)}
         </Script>

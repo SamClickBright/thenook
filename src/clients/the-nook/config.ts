@@ -334,9 +334,9 @@ const config: ClientConfig = {
   },
 
   tracking: {
-    // ClickBright set up a new GTM container on the onboarding call (9 Nov).
-    // Paste its Stape head and noscript code into src/app/layout.tsx when
-    // it's ready, and leave gtmId empty here so GTM doesn't load twice.
+    // GTM (GTM-MF9PFCPK, through Stape) is ClickBright's pasted code in
+    // src/app/tracking-code.ts. Leave gtmId and metaPixelId empty here so
+    // nothing loads twice.
     conversionOutcomes: ["qualified", "needs_review"],
     capiSendHashedContact: true,
   },

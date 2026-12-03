@@ -163,7 +163,7 @@ Conversion events fire once per enquiry: refreshing or revisiting `/thank-you` d
 
 ### GTM / server-side GTM
 
-**The Nook:** no container yet. When there is one, paste its head code into `<head>` and its noscript code after `<body>` in `src/app/layout.tsx` (both spots are marked), and leave `tracking.gtmId` empty, or the container loads twice.
+**The Nook:** GTM (GTM-MF9PFCPK, through Stape at `sst.hirethenookcheltenham.co.uk`) is ClickBright's pasted code in `src/app/tracking-code.ts`, kept exactly as supplied and never edited by hand. `src/app/layout.tsx` renders it on production builds: the head code at the top of `<head>`, the noscript after `<body>`. Leave `tracking.gtmId` and `tracking.metaPixelId` empty, or things load twice. To change containers, replace both snippets in that file. A one-line `gtag('set', {server_container_url})` runs in its own script just before the head code, so GA4 reaches Stape even if the GA4 property's Google tag is linked to a GTM-… ID (as Rhum Tavern's was). Stape's first-party cookies need the funnel served on `hirethenookcheltenham.co.uk`. Tracking isn't done until the live site shows GA4 hits going to `sst.hirethenookcheltenham.co.uk`, not `*.google-analytics.com`, and the `FPID` and `FPLC` cookies appear.
 
 Set `tracking.gtmId`. For a first-party or server-side container that serves `gtm.js`, set `tracking.gtmOrigin` (e.g. `https://sst.example.co.uk`). `tracking.consentDefault` sends a Consent Mode v2 default before GTM loads; leave it out if a CMP inside GTM handles consent.
 
