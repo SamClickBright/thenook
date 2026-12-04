@@ -220,6 +220,20 @@ html[data-display="bricolage"] .font-display {
 }
 
 /*
+ * Cormorant Garamond headings: semibold, as its regular weight is too fine
+ * for phones. Lining figures, so prices and dates sit on the line.
+ */
+html[data-display="cormorant"] .font-display {
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  font-variant-numeric: lining-nums;
+}
+html[data-display="cormorant"] .font-display.tabular {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/*
  * EB Garamond headings: the medium cut with a touch of negative tracking, so
  * large sizes stay firm on a light page. Figures are lining throughout: the
  * face defaults to old-style, which dip below the line in prices and dates.

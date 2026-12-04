@@ -19,7 +19,7 @@ import type { BodyFont, DisplayFont } from "@/config/types";
  * Font options a client config can pick from. Every option writes the same CSS
  * variable, and only the chosen pair's class is applied to <html>, so only the
  * chosen files are downloaded. Only the pair in use should have preload on
- * (currently EB Garamond + Instrument Sans); flip the flags if a client picks
+ * (currently Cormorant Garamond + Instrument Sans); flip the flags if a client picks
  * another pair.
  */
 
@@ -29,6 +29,7 @@ const ebGaramond = EB_Garamond({
   weight: ["500", "600"],
   variable: "--ff-display",
   display: "swap",
+  preload: false,
 });
 /* Instrument Sans: a clear, slightly narrow grotesque that sits well beside Garamond. */
 const instrumentSans = Instrument_Sans({
@@ -79,13 +80,14 @@ const bricolageBody = Bricolage_Grotesque({
   preload: false,
 });
 
+/* Cormorant Garamond: The Nook's own face (events pack and website). Set at
+ * 600 for headings in globals.css, which holds up on phones. */
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--ff-display",
   display: "swap",
-  preload: false,
 });
 
 const playfair = Playfair_Display({

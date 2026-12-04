@@ -4,6 +4,20 @@
 **Scope:** the landing page and quiz funnel as built (mobile 375px and desktop 1440px), checked in the browser and in code.
 **Skills used:** frontend-design (direction), web-design-guidelines (Vercel Web Interface Guidelines, fetched fresh), make-interfaces-feel-better, audit-as-a11y-eng, audit-as-design-eng. One combined report here instead of one file per skill.
 
+## Revision, 4 December 2026: closer to the brand
+
+Ed asked for the font, colours and imagery to match the brand, and sent the 2026 Corporate events pack. Changes since the audit below:
+
+| Was | Now | Source |
+| --- | --- | --- |
+| EB Garamond headings | Cormorant Garamond, set at 600 | The face of the 2026 pack and of the website's headings |
+| Near-white page `#FCFCFA` | Cream `#FBF8F3`, white cards | Website background; the pack's white menu cards |
+| Bottle green `#1C3B31` headings | Sage-forest `#486854` (5.9:1 on cream) | The 2026 pack's titles |
+| Claret `#8A2343` for "tap here" | Bottle green `#2A3F32` (11.3:1 with white text) | The website's footer green; claret isn't in the 2026 brand |
+| Corporate and private dining photos, gallery | 2026 pack photos (originals pulled from the PDF) | Conferencing, Contents, In Good Company and Banquets pages |
+
+Instrument Sans stays: it's the body font set in the website's Shopify theme.
+
 ## Verdict: approve (all findings below are fixed)
 
 ## Direction (frontend-design)

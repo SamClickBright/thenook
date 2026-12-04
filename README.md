@@ -71,7 +71,7 @@ Every range the guest picks has a `min` and `max`. Against each threshold the ra
 
 Exact dates sooner than `minLeadDays` use `shortNotice`, and any timeframe can force an outcome (e.g. "just browsing" → `needs_review`). The worst result wins: `not_suitable` > `needs_review` > `qualified`.
 
-With `funnel.exit` set, the browser scores the answers after every step and stops at the first `not_suitable` (for The Nook: a budget under £1,000, the Chef’s Table minimum spend), firing a `funnel_exit` dataLayer event with the step and reason.
+With `funnel.exit` set, the browser scores the answers after every step and stops at the first `not_suitable` (for The Nook: a budget under £1,000), firing a `funnel_exit` dataLayer event with the step and reason.
 
 The browser never decides: the API re-scores every submission with the server's copy of the config. Every lead goes to GHL whatever the outcome, so the venue still sees low-budget enquiries and can choose what to do with them. The visitor never sees an internal label, only the outcome copy.
 
