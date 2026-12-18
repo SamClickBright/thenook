@@ -1,0 +1,49 @@
+<!--
+  The Nook On Five: copy each message from the Shopify contact page into GHL.
+
+  Where it goes: Shopify admin → Online Store → Themes → the live theme → Edit code →
+  the contact page's section (the one with id="ContactForm" and the "nkc" styles).
+  Paste this block at the very end of that file, after its last </script>.
+  Nothing visible changes and the Shopify form keeps emailing the venue as before.
+
+  How it works: when the visitor presses "Send message", the fields are kept in
+  sessionStorage. Shopify then checks hCaptcha and sends the email. Only if that
+  succeeds does Shopify reload the page with ?contact_posted=true, and only then
+  is the message sent to the relay at hirethenookcheltenham.co.uk/api/contact,
+  which forwards it to GHL (GHL_CONTACT_WEBHOOK_URL on Vercel). Failed captchas,
+  abandoned forms and the newsletter boxes send nothing.
+
+  To undo: delete this block.
+-->
+<script>
+/* ClickBright: copy contact-form messages to GHL. Remove this block to undo. */
+(function () {
+  var KEY = 'cb_contact_to_ghl';
+  var RELAY = 'https://www.hirethenookcheltenham.co.uk/api/contact';
+  var form = document.getElementById('ContactForm');
+  function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+  if (form) {
+    form.addEventListener('submit', function () {
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify({
+          name: val('form_name'),
+          email: val('form_email'),
+          phone: val('form_phone'),
+          heard: val('form_how'),
+          message: val('form_message'),
+          page: location.origin + location.pathname
+        }));
+      } catch (e) {}
+    }, true);
+  }
+  if (/[?&]contact_posted=true/.test(location.search)) {
+    try {
+      var data = sessionStorage.getItem(KEY);
+      if (data) {
+        sessionStorage.removeItem(KEY);
+        fetch(RELAY, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: data });
+      }
+    } catch (e) {}
+  }
+})();
+</script>

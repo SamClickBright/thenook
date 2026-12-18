@@ -8,9 +8,13 @@ const ATTEMPTS = 3;
 const TIMEOUT_MS = 8_000;
 const BACKOFF_MS = [0, 500, 1500];
 
-/** The webhook URL is read from the server environment only. */
-export function getWebhookUrl(): URL | null {
-  const raw = process.env.GHL_WEBHOOK_URL?.trim();
+/**
+ * The webhook URL is read from the server environment only. `envName` picks
+ * another inbound webhook, e.g. GHL_CONTACT_WEBHOOK_URL for the venue's own
+ * contact form (its own GHL workflow, so it never gets the private-hire emails).
+ */
+export function getWebhookUrl(envName = "GHL_WEBHOOK_URL"): URL | null {
+  const raw = process.env[envName]?.trim();
   if (!raw) return null;
   try {
     const url = new URL(raw);
@@ -31,9 +35,9 @@ function retryable(status: number) {
  * POST the lead to the GHL inbound webhook, retrying transient failures.
  * Never logs the payload: it contains personal data.
  */
-export async function forwardToGhl(payload: GhlPayload): Promise<ForwardResult> {
-  const url = getWebhookUrl();
-  if (!url) return { ok: false, attempts: 0, reason: "GHL_WEBHOOK_URL missing or not https" };
+export async function forwardToGhl(payload: GhlPayload, envName = "GHL_WEBHOOK_URL"): Promise<ForwardResult> {
+  const url = getWebhookUrl(envName);
+  if (!url) return { ok: false, attempts: 0, reason: `${envName} missing or not https` };
 
   let last: ForwardResult = { ok: false, attempts: 0, reason: "not attempted" };
 

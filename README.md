@@ -133,6 +133,16 @@ Dropdown values must match exactly, including spaces and the plain hyphen. Copy 
 
 Keep keys stable once a workflow is mapped.
 
+### Website contact form relay (`/api/contact`)
+
+The venue's own Shopify site (thenookcheltenham.co.uk/pages/contact-us) keeps its built-in contact form, which emails the venue as before. A small script on that page (`shopify/contact-form-to-ghl.html`, pasted at the end of the contact page's theme section) waits until Shopify has accepted a message (hCaptcha passed, the page reloads with `?contact_posted=true`), then posts it to `https://www.hirethenookcheltenham.co.uk/api/contact`. This server forwards it to its **own** GHL inbound webhook, `GHL_CONTACT_WEBHOOK_URL`, so the webhook URL never appears in the Shopify page source, and contact messages never enter the private-hire workflow (which emails the brochure).
+
+- Only accepts posts from the venue website (apex and www, from `venue.websiteUrl`; add more in `CONTACT_FORM_ORIGINS`). up to 5 messages per IP every 10 minutes, 16 KB max, the same email + message is forwarded once per 10 minutes.
+- Returns 503 `not_configured` until `GHL_CONTACT_WEBHOOK_URL` is set in Vercel (Production).
+- Payload: `first_name`, `last_name`, `full_name`, `email`, `phone` (E.164 when it parses), `how_heard`, `message`, `source` ("Website contact form"), `tags` ("website-contact-form"), `venue`, `client_id`, `page_url`, `submission_id`, `submitted_at`.
+- In GHL: a separate workflow with an Inbound Webhook trigger → Create/Update Contact (map name, email, phone, and `message` / `how_heard` to custom fields), add the tag, and notify whoever should follow up.
+- To undo on Shopify: delete the pasted block. Nothing else on the site changes.
+
 ---
 
 ## Tracking
