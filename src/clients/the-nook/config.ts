@@ -140,6 +140,13 @@ const config: ClientConfig = {
     countryCode: "GB",
     phoneCountryCode: "44",
     websiteUrl: SITE,
+    websiteHirePages: [
+      "/pages/private-hire-events",
+      "/pages/weddings",
+      "/pages/exclusive-hire",
+      "/pages/private-dining-room",
+      "/pages/christmas-party-venue",
+    ],
   },
 
   contact: {

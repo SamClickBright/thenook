@@ -1,5 +1,5 @@
 import "server-only";
-import type { ClientConfig, LeadOutcome } from "@/config/types";
+import type { ClientConfig, LeadOutcome, RangeOption } from "@/config/types";
 import type { LeadRequest } from "@/lib/lead";
 import type { QualificationReason } from "@/lib/qualification";
 import { formatLongDate, formatMonthYear } from "@/lib/dates";
@@ -20,11 +20,16 @@ interface BuildInput {
  * Values that land in GHL dropdown fields must match an option exactly. Plain
  * hyphens rather than en dashes, so the options are easy to type in GHL.
  */
-function crm(text: string) {
+export function crm(text: string) {
   return text.replace(/\s*[\u2013\u2014]\s*/g, " - ").replace(/\s+/g, " ").trim();
 }
 
-const OUTCOME_LABEL: Record<LeadOutcome, string> = {
+/** "11 – 40" → "11 - 40 guests", the GHL dropdown option. */
+export function guestsCrmLabel(range: RangeOption) {
+  return `${crm(range.label)} guests`;
+}
+
+export const OUTCOME_LABEL: Record<LeadOutcome, string> = {
   qualified: "Qualified",
   needs_review: "Needs review",
   not_suitable: "Not suitable",
@@ -53,7 +58,7 @@ export function buildGhlPayload({ config, lead, phoneE164, firstName, lastName, 
   const a = lead.attribution ?? {};
   const tags = ["private-hire-funnel", `lead-${outcome.replace("_", "-")}`, `event-${event.id}`];
 
-  const guestsCrm = `${crm(guests.label)} guests`;
+  const guestsCrm = guestsCrmLabel(guests);
   const budgetCrm = crm(budget.label);
 
   // Same wording as the fields, and absolute dates: it's read long after the visit.

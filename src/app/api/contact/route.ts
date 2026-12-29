@@ -1,16 +1,22 @@
 import { after, type NextRequest } from "next/server";
 import { getClientConfig } from "@/clients";
+import type { ClientConfig } from "@/config/types";
 import { normalisePhone, splitName } from "@/lib/contact";
+import { todayIn } from "@/lib/dates";
+import { qualify } from "@/lib/qualification";
 import { rateLimit, sha256 } from "@/lib/server/guards";
 import { forwardToGhl, getWebhookUrl, type GhlPayload } from "@/lib/server/ghl";
+import { crm, guestsCrmLabel, OUTCOME_LABEL } from "@/lib/server/payload";
 
 /**
- * Relay for the venue's own website contact form (a Shopify theme form at
- * thenookcheltenham.co.uk/pages/contact-us). A small script on that page posts
- * each message here once Shopify has accepted it (hCaptcha passed), and this
- * forwards it to its own GHL inbound webhook, GHL_CONTACT_WEBHOOK_URL. The
- * webhook URL stays on the server, so it never appears in the venue's page
- * source. The Shopify form keeps emailing the venue exactly as before.
+ * Relay for the contact forms on the venue's own website (Shopify theme forms on
+ * thenookcheltenham.co.uk). A small script next to each form posts the message
+ * here once Shopify has accepted it (hCaptcha passed), and this forwards it to
+ * GHL. The page it was sent from decides which inbound webhook gets it: the
+ * private hire pages (venue.websiteHirePages) have their own workflow, and every
+ * other page is a general enquiry. The webhook URLs stay on the server, so they
+ * never appear in the venue's page source. The Shopify forms keep emailing the
+ * venue exactly as before.
  *
  * The page sends text/plain JSON with fetch(..., { mode: "no-cors" }), so there
  * is no preflight and it never reads the reply.
@@ -18,7 +24,11 @@ import { forwardToGhl, getWebhookUrl, type GhlPayload } from "@/lib/server/ghl";
 
 export const maxDuration = 30;
 
-const ENV = "GHL_CONTACT_WEBHOOK_URL";
+/** `source` and `tags` are the labels the team sees in GHL. */
+const FORMS = {
+  general: { env: "GHL_CONTACT_WEBHOOK_URL", source: "General", tags: "website-general" },
+  privateHire: { env: "GHL_WEBSITE_HIRE_WEBHOOK_URL", source: "Website Private Hire", tags: "website-private-hire" },
+} as const;
 const MAX_BODY_BYTES = 16 * 1024;
 const RATE_LIMIT = { perIp: 5, windowMs: 10 * 60_000 };
 const DUPLICATE_MS = 10 * 60_000;
@@ -70,6 +80,51 @@ function text(value: unknown, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+/** "/pages/Private-Hire-Events/" → "/pages/private-hire-events" */
+function pagePath(url: string) {
+  try {
+    return new URL(url).pathname.toLowerCase().replace(/\/+$/, "");
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * The private hire form's extra questions, under the same keys and wording as
+ * the funnel's payload so they fill the same GHL fields. The form sends the GHL
+ * option text ("£3,000 - £6,000"). An answer that matches no option is left
+ * blank, because a dropdown field would refuse it, and kept in the summary.
+ */
+function hireAnswers(config: ClientConfig, body: Record<string, unknown>): GhlPayload {
+  const f = config.funnel;
+  const said = {
+    event: crm(text(body.eventType, 100)),
+    guests: crm(text(body.guests, 100)),
+    when: crm(text(body.eventDate, 120)),
+    budget: crm(text(body.budget, 100)),
+  };
+  const event = f.eventTypes.find((e) => crm(e.label) === said.event);
+  const guests = f.guestRanges.find((g) => guestsCrmLabel(g) === said.guests);
+  const budget = f.budgetRanges.find((b) => crm(b.label) === said.budget);
+  const scored = guests && budget;
+  const { outcome, reasons } = qualify(
+    config,
+    { eventType: event?.id ?? "", guests: guests?.id ?? "", budget: budget?.id ?? "", timeframe: "" },
+    todayIn(config.venue.timezone),
+  );
+
+  return {
+    event_type: event ? crm(event.label) : "",
+    guest_count: guests ? guestsCrmLabel(guests) : "",
+    event_timeframe: said.when,
+    budget: budget ? crm(budget.label) : "",
+    budget_min: budget?.min ?? 0,
+    lead_outcome_label: scored ? OUTCOME_LABEL[outcome] : "",
+    lead_outcome_reasons: scored ? reasons.join(", ") : "",
+    summary: [said.event, said.guests, said.when, said.budget && `budget ${said.budget}`].filter(Boolean).join(", "),
+  };
+}
+
 export function OPTIONS(req: NextRequest) {
   const config = getClientConfig();
   const origin = req.headers.get("origin");
@@ -111,14 +166,23 @@ export async function POST(req: NextRequest) {
   // Shopify's own form already requires name, email and message.
   if (!name || !EMAIL.test(email) || !message) return reply({ ok: false, error: "validation" }, 400);
 
-  if (!getWebhookUrl(ENV)) {
+  // Only keep a page address from the venue's own site.
+  const pageUrl = [...allowed].some((o) => page.startsWith(`${o}/`)) ? page : `${origin}/`;
+  const kind = config.venue.websiteHirePages?.includes(pagePath(pageUrl)) ? "privateHire" : "general";
+  const form = FORMS[kind];
+  // The page never reads the reply, so a missing hire webhook would lose the
+  // enquiry without anyone noticing. Send it to the general one instead.
+  const env = getWebhookUrl(form.env) ? form.env : FORMS.general.env;
+  if (env !== form.env) log("contact_hire_webhook_missing", { clientId: config.id });
+
+  if (!getWebhookUrl(env)) {
     log("contact_relay_not_configured", { clientId: config.id });
     return reply({ ok: false, error: "not_configured" }, 503);
   }
 
   const now = Date.now();
   for (const [key, at] of recent) if (now - at > DUPLICATE_MS) recent.delete(key);
-  const fingerprint = sha256(`${email}\n${message}`);
+  const fingerprint = sha256(`${kind}\n${email}\n${message}`);
   if (recent.has(fingerprint)) {
     log("contact_duplicate", { clientId: config.id });
     return reply({ ok: true, duplicate: true }, 202);
@@ -127,8 +191,6 @@ export async function POST(req: NextRequest) {
 
   const { first, last } = splitName(name);
   const submissionId = crypto.randomUUID();
-  // Only keep a page address from the venue's own site.
-  const pageUrl = [...allowed].some((o) => page.startsWith(`${o}/`)) ? page : `${origin}/`;
 
   const payload: GhlPayload = {
     first_name: first,
@@ -138,8 +200,9 @@ export async function POST(req: NextRequest) {
     phone: phoneRaw ? (normalisePhone(phoneRaw, config.venue.phoneCountryCode) ?? phoneRaw) : "",
     how_heard: heard,
     message,
-    source: "Website contact form",
-    tags: "website-contact-form",
+    ...(kind === "privateHire" ? hireAnswers(config, body) : {}),
+    source: form.source,
+    tags: form.tags,
     venue: config.venue.name,
     client_id: config.id,
     page_url: pageUrl,
@@ -149,12 +212,12 @@ export async function POST(req: NextRequest) {
 
   // Reply at once; forward after the response (the page doesn't wait).
   after(async () => {
-    const result = await forwardToGhl(payload, ENV);
+    const result = await forwardToGhl(payload, env);
     if (result.ok) {
-      log("contact_forwarded", { clientId: config.id, submissionId, status: result.status, attempts: result.attempts });
+      log("contact_forwarded", { clientId: config.id, kind, submissionId, status: result.status, attempts: result.attempts });
     } else {
       recent.delete(fingerprint);
-      log("contact_forward_failed", { clientId: config.id, submissionId, reason: result.reason, status: result.status });
+      log("contact_forward_failed", { clientId: config.id, kind, submissionId, reason: result.reason, status: result.status });
     }
   });
 

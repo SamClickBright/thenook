@@ -133,15 +133,23 @@ Dropdown values must match exactly, including spaces and the plain hyphen. Copy 
 
 Keep keys stable once a workflow is mapped.
 
-### Website contact form relay (`/api/contact`)
+### Website enquiry forms relay (`/api/contact`)
 
-The venue's own Shopify site (thenookcheltenham.co.uk/pages/contact-us) keeps its built-in contact form, which emails the venue as before. A small script on that page (`shopify/contact-form-to-ghl.html`, pasted at the end of the contact page's theme section) waits until Shopify has accepted a message (hCaptcha passed, the page reloads with `?contact_posted=true`), then posts it to `https://www.hirethenookcheltenham.co.uk/api/contact`. This server forwards it to its **own** GHL inbound webhook, `GHL_CONTACT_WEBHOOK_URL`, so the webhook URL never appears in the Shopify page source, and contact messages never enter the private-hire workflow (which emails the brochure).
+The venue's own Shopify site (thenookcheltenham.co.uk) has two contact forms. Both keep emailing the venue as before, and both are copied into GHL through this relay:
 
-- Only accepts posts from the venue website (apex and www, from `venue.websiteUrl`; add more in `CONTACT_FORM_ORIGINS`). up to 5 messages per IP every 10 minutes, 16 KB max, the same email + message is forwarded once per 10 minutes.
-- Returns 503 `not_configured` until `GHL_CONTACT_WEBHOOK_URL` is set in Vercel (Production).
-- Payload: `first_name`, `last_name`, `full_name`, `email`, `phone` (E.164 when it parses), `how_heard`, `message`, `source` ("Website contact form"), `tags` ("website-contact-form"), `venue`, `client_id`, `page_url`, `submission_id`, `submitted_at`.
-- In GHL: a separate workflow with an Inbound Webhook trigger → Create/Update Contact (map name, email, phone, and `message` / `how_heard` to custom fields), add the tag, and notify whoever should follow up.
-- To undo on Shopify: delete the pasted block. Nothing else on the site changes.
+| Form | Pages | GHL workflow | Vercel setting | Source / tag |
+| --- | --- | --- | --- | --- |
+| General | `/pages/contact-us`, and any page not listed below | ClickBright – Website General Contact (stage General Enquiry) | `GHL_CONTACT_WEBHOOK_URL` | `General` / `website-general` |
+| Private hire | the pages in `venue.websiteHirePages` | ClickBright – Website Private Hire (stage New Enquiry) | `GHL_WEBSITE_HIRE_WEBHOOK_URL` | `Website Private Hire` / `website-private-hire` |
+
+A small script beside each form waits until Shopify has accepted the message (hCaptcha passed, the page reloads with `?contact_posted=true`), then posts it to `https://www.hirethenookcheltenham.co.uk/api/contact`. The page address decides which webhook gets it, and the webhook URLs never appear in the Shopify page source.
+
+- **Shopify code:** `shopify/contact-form-to-ghl.html` (contact-us, theme section `nook-contact.liquid`) and `shopify/enquiry-forms-to-ghl.html` (the shared section `section--contact-form.liquid`, which also adds the private hire questions).
+- **Private hire questions:** event type, guests, event date and budget. The dropdown options must match the GHL custom field options exactly, plain hyphens included.
+- **Adding a hire page:** add its path to `venue.websiteHirePages` and to the page list at the top of the Shopify section, or its enquiries arrive as general ones.
+- Only accepts posts from the venue website (apex and www, from `venue.websiteUrl`; add more in `CONTACT_FORM_ORIGINS`). Up to 5 messages per IP every 10 minutes, 16 KB max; the same email + message is forwarded once per 10 minutes.
+- If `GHL_WEBSITE_HIRE_WEBHOOK_URL` is missing, private hire enquiries go to the general webhook instead of being lost. If neither is set, the relay returns 503 `not_configured`.
+- To undo on Shopify: delete the added blocks. Nothing else on the site changes.
 
 ---
 

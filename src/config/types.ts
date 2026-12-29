@@ -244,6 +244,12 @@ export interface ClientConfig {
     phoneCountryCode: string;
     /** Main website, used for "Back to website" links. */
     websiteUrl: string;
+    /**
+     * Pages on the venue's website whose contact form is about private hire, as
+     * paths. /api/contact sends those messages to the website private hire
+     * workflow in GHL; every other page counts as a general enquiry.
+     */
+    websiteHirePages?: string[];
     /** The venue's own privacy policy. Leave out to use the built-in /privacy page. */
     privacyPolicyUrl?: string;
     /** Legal name of the business, shown on the built-in privacy page. Defaults to `name`. */
